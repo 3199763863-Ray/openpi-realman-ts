@@ -131,6 +131,22 @@ def test_realman_configs_registered():
     assert overfit.data.exclude_episode_indices == ()
 
 
+def test_realman_pick_v5_recent_split():
+    config = _config.get_config("pi05_realman_pick_v5_recent_action_only")
+    selected = set(config.data.episode_indices)
+    held_out = set(config.data.exclude_episode_indices)
+
+    assert config.data.assets.asset_id == "local/realman_right_arm_pick_v5_recent"
+    assert len(selected) == 311
+    assert min(selected) == 214
+    assert max(selected) == 524
+    assert len(held_out) == 31
+    assert held_out == set(range(223, 524, 10))
+    assert held_out <= selected
+    assert len(selected - held_out) == 280
+    assert not (selected - held_out) & held_out
+
+
 def _smoke_config(root):
     config = _config.get_config("pi05_realman_action_only")
     data = dataclasses.replace(config.data, dataset_root=str(root), exclude_episode_indices=())
@@ -162,15 +178,7 @@ def test_one_batch_through_realman_config(dataset_root):
     np.testing.assert_allclose(np.asarray(actions)[..., 7:], 0.0)
 
 
-@pytest.mark.parametrize(
-    "name",
-    [
-        "pi05_realman_action_only",
-        "pi05_realman_full",
-        "pi05_realman_full_overfit",
-        "pi05_realman_multitask_action_only",
-    ],
-)
+@pytest.mark.parametrize("name", ["pi05_realman_action_only", "pi05_realman_full", "pi05_realman_full_overfit", "pi05_realman_multitask_action_only"])
 def test_realman_configs_parse_on_the_command_line(name, monkeypatch):
     """scripts/train.py builds its CLI from the registered configs; tuple defaults must be understood by tyro."""
     monkeypatch.setattr("sys.argv", ["train.py", name, "--exp-name", "x"])

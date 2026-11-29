@@ -1,5 +1,7 @@
 # openpi
 
+This repository independently maintains the RealMan TS OpenPI deployment. See the preserved baselines, p6 source and runtime mapping in [deployment archive](docs/realman-ts-deployment-20261129.md).
+
 openpi holds open-source models and packages for robotics, published by the [Physical Intelligence team](https://www.physicalintelligence.company/).
 
 Currently, this repo contains three types of models:
@@ -36,7 +38,7 @@ The repo has been tested with Ubuntu 22.04, we do not currently support other op
 When cloning this repo, make sure to update submodules:
 
 ```bash
-git clone --recurse-submodules git@github.com:Physical-Intelligence/openpi.git
+git clone --recurse-submodules https://github.com/3199763863-Ray/openpi-realman-ts.git
 
 # Or if you already cloned the repo:
 git submodule update --init --recursive
