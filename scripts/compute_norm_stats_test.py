@@ -31,3 +31,26 @@ def test_norm_stats_for_realman_config(tmp_path, monkeypatch):
     # state[t] = 100 * episode + t over 19 frames; 9 batches of 2 frames are consumed (the odd frame is dropped).
     assert 0 < float(stats["state"].mean[0]) < 210
     assert float(stats["state"].q99[0]) > float(stats["state"].q01[0])
+
+
+def test_norm_stats_respects_asset_id(tmp_path, monkeypatch):
+    root = fx.make_v3_dataset(tmp_path / "dataset")
+    config = _config.get_config("pi05_realman_action_only")
+    config = dataclasses.replace(
+        config,
+        data=dataclasses.replace(
+            config.data,
+            assets=_config.AssetsConfig(asset_id="local/isolated_asset"),
+            dataset_root=str(root),
+            exclude_episode_indices=(),
+        ),
+        batch_size=2,
+        num_workers=0,
+        assets_base_dir=str(tmp_path / "assets"),
+    )
+    monkeypatch.setattr(_config, "get_config", lambda name: config)
+
+    compute_norm_stats.main("pi05_realman_action_only")
+
+    assert (config.assets_dirs / "local/isolated_asset" / "norm_stats.json").is_file()
+    assert not (config.assets_dirs / "local/realman_right_arm" / "norm_stats.json").exists()
